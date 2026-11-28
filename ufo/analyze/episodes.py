@@ -38,7 +38,7 @@ from pathlib import Path
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
-from ..db import Account, Document, Episode, Mention, has_classification
+from ..db import Account, Document, Episode, Mention, has_classification, without_bulk
 from .events import BY_TAG, DIMENSIONS, dim_of
 from .extract import is_research, units
 from .features import is_sighting_text
@@ -559,7 +559,7 @@ def build_episodes(db: Session, progress=None) -> dict:
 
     progress = progress or (lambda *a: None)
     docs = db.scalars(select(Document).where(has_classification())
-                      .options(selectinload(Document.pages), selectinload(Document.release))).all()
+                      .options(selectinload(Document.pages), selectinload(Document.release), *without_bulk())).all()
     accounts: dict[int, list] = defaultdict(list)
     for a in db.scalars(select(Account).where(Account.document_id.in_([d.id for d in docs]) if docs else Account.id < 0)
                         .order_by(Account.page_no, Account.seq)):
