@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import difflib
 import itertools
+import logging
 import math
 import re
 from collections import Counter, defaultdict
@@ -27,6 +28,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from .events import BEHAVIOUR, BY_TAG, CORE, DIMENSIONS
+
+log = logging.getLogger(__name__)
 
 MIN_SHARED_CORE = 2
 MIN_SHARED_BEHAVIOUR = 1
@@ -228,17 +231,31 @@ def layout(accounts: list[Acc], w: dict[str, float], seed: int = 7) -> np.ndarra
     n = len(accounts)
     if n < 5:
         return np.column_stack([np.linspace(0.1, 0.9, n), np.full(n, 0.5)])
-    from sklearn.manifold import TSNE
-
     x, _, _ = _matrix(accounts, w)
     norms = np.linalg.norm(x, axis=1)
     norms[norms == 0] = 1
     xn = x / norms[:, None]
-    dist = np.clip(1 - xn @ xn.T, 0, None)
-    np.fill_diagonal(dist, 0)
-    pos = TSNE(n_components=2, metric="precomputed", init="random", random_state=seed,
-               perplexity=min(30, max(5, n // 10))).fit_transform(dist)
+    pos = _tsne_isolated(xn, min(30, max(5, n // 10)), seed)
     pos -= pos.min(axis=0)
     span = pos.max(axis=0)
     span[span == 0] = 1
     return 0.03 + 0.94 * pos / span
+
+
+def _tsne_isolated(xn: np.ndarray, perplexity: float, seed: int) -> np.ndarray:
+    """t-SNE in a child process (see ``tsne``), which hands its memory back
+    when it exits. Same result as running it here, which is the fallback."""
+    import subprocess
+    import sys
+
+    from . import tsne
+
+    # -P: don't put ufo/analyze on the child's import path
+    cmd = [sys.executable, "-P", tsne.__file__, str(perplexity), str(seed)]
+    try:
+        done = subprocess.run(cmd, input=tsne.to_bytes(xn), capture_output=True, check=True, timeout=1800)
+        return tsne.from_bytes(done.stdout)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        err = getattr(exc, "stderr", None) or b""
+        log.warning("map layout subprocess failed (%s %s); running it in-process", exc, err.decode(errors="replace")[-300:])
+        return tsne.tsne(xn, perplexity, seed)

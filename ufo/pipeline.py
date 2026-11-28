@@ -549,6 +549,20 @@ def close_stale_runs() -> None:
                 run.log = (run.log or "") + "\ninterrupted (no heartbeat; the service restarted)"
 
 
+def release_memory() -> None:
+    """Hand freed heap back to the OS after a run. A run briefly holds every
+    record's pages; without this glibc keeps that memory reserved for the
+    process, so the service's RAM stays at the run's peak until a restart."""
+    import ctypes
+    import gc
+
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):  # not glibc (macOS, Alpine): nothing to trim
+        pass
+
+
 def run_analysis_only(trigger: str = "analysis") -> int | None:
     """Recompute the patterns as a tracked run (shown on the pipeline page with
     its progress). Returns the run id, or None if a run is in progress."""
@@ -575,6 +589,7 @@ def run_analysis_only(trigger: str = "analysis") -> int | None:
         return run_id
     finally:
         _local_lock.release()
+        release_memory()
 
 
 def run_pipeline(trigger: str = "manual", sources: list[str] | None = None, limit: int | None = None) -> int | None:
@@ -625,3 +640,4 @@ def run_pipeline(trigger: str = "manual", sources: list[str] | None = None, limi
         return run_id
     finally:
         _local_lock.release()
+        release_memory()

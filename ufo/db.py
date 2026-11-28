@@ -24,7 +24,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, defer, mapped_column, relationship, sessionmaker
 
 from .config import get_settings
 
@@ -124,6 +124,13 @@ def has_classification():
     waiting to be re-classified (e.g. after an LLM key was added)."""
     return or_(Document.status == "classified",
                and_(Document.status.in_(("extracted", "downloaded")), Document.classifier.is_not(None)))
+
+
+def without_bulk():
+    """Loader options for reading every record at once (the analysis): leave
+    out the full text, which repeats the pages, and the publisher and
+    classifier JSON. Each still loads if something reads it."""
+    return (defer(Document.text), defer(Document.raw), defer(Document.classification), defer(Document.key_points))
 
 
 class Page(Base):

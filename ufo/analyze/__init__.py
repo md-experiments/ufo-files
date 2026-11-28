@@ -25,7 +25,8 @@ from datetime import date
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from ..db import Account, AnalysisResult, Document, Episode, Mention, Observation, Tag, has_classification, session_scope, utcnow
+from ..db import (Account, AnalysisResult, Document, Episode, Mention, Observation, Tag, has_classification, session_scope,
+                  utcnow, without_bulk)
 from .episodes import build_episodes
 from .extract import extract_all
 from .features import BY_KEY, GROUPS, OBSERVABLES
@@ -97,7 +98,7 @@ def analysis_outdated(db: Session) -> bool:
 # ---------------------------------------------------------------------------
 
 def compute(db: Session) -> dict:
-    docs = {d.id: d for d in db.scalars(select(Document).where(has_classification()))}
+    docs = {d.id: d for d in db.scalars(select(Document).where(has_classification()).options(*without_bulk()))}
     obs = db.execute(select(Observation.document_id, Observation.page_no, Observation.feature, Observation.snippet)).all()
     dates = db.execute(select(Mention.document_id, Mention.page_no, Mention.value, Mention.precision)
                        .where(Mention.kind == "date")).all()
