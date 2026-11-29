@@ -356,7 +356,7 @@ Run it by hand with `python -m ufo analyze`.
   `/sitemap.xml` list every record page for search engines.
 
 The web process runs the pipeline in a background thread on startup and then
-every `PIPELINE_INTERVAL_HOURS` (once a day by default), counted from the last finished run so redeploys
+every `PIPELINE_INTERVAL_HOURS` (every 2 weeks by default), counted from the last finished run so redeploys
 don't trigger extra runs. Runs are guarded so they never overlap.
 
 Every page carries a canonical link and Open Graph / Twitter card tags, so a
@@ -380,7 +380,7 @@ evidence", the record's own title.
      pipeline** and **Recompute patterns** buttons (sign in with the token as
      the password), i.e. `POST /api/pipeline/run` and `POST /api/analysis/run`
      with `Authorization: Bearer <token>`.
-   * `PIPELINE_INTERVAL_HOURS` (default `24`).
+   * `PIPELINE_INTERVAL_HOURS` (default `336`, every 2 weeks; `168` for weekly, `24` for daily).
 4. Deploy. On first boot the app loads the bundled snapshot
    (`data/seed/ufo-seed.json.gz`) into an empty database so the site has data
    straight away, then the pipeline picks up anything newer.
@@ -413,7 +413,7 @@ Keep one replica. The scheduler runs inside the web process.
 | `LLM_MAX_CHARS` | `120000` | longer texts are sent as head + tail, and the record is flagged `llm_input_truncated` |
 | `SCHEDULER_ENABLED` | `true` | run the pipeline from the web process |
 | `RUN_PIPELINE_ON_STARTUP` | `true` | run once at boot |
-| `PIPELINE_INTERVAL_HOURS` | `24` | how often to check for new releases |
+| `PIPELINE_INTERVAL_HOURS` | `336` | hours between checks for new releases (2 weeks; `168` weekly, `24` daily) |
 | `ADMIN_TOKEN` | — | password for `/admin`; bearer token for `POST /api/pipeline/run` and `POST /api/analysis/run` |
 | `API_DOCS` | `false` | serve the generated API docs at `/docs` and `/openapi.json` |
 

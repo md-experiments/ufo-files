@@ -27,8 +27,8 @@ from ..db import AnalysisResult, Document, init_db, session_scope
 from . import events as EV
 from . import patterns as P
 from . import queries as Q
-from .fmt import (DATE_FMT, date_label, date_note, description_remainder, fmt_date, incident_date_text, is_research_record,
-                  lead_with_substance)
+from .fmt import (DATE_FMT, date_label, date_note, description_remainder, fmt_date, incident_date_text, interval_text,
+                  is_research_record, lead_with_substance)
 
 log = logging.getLogger(__name__)
 # uvicorn only configures its own loggers; surface the pipeline's progress in
@@ -261,7 +261,7 @@ templates.env.globals.update(
     MEDIA_ORDER=Q.MEDIA_ORDER, highlight=_highlight, url=_url, version=__version__, asset_version=ASSET_VERSION,
     incident_date=incident_date_text, date_label=date_label, issues_url=ISSUES_URL, canonical=_canonical,
     meta_text=_meta_text, lead=lead_with_substance, date_note=date_note, is_research=is_research_record,
-    matches=_matches, PAGE_CHUNK=12,
+    matches=_matches, PAGE_CHUNK=12, interval_text=interval_text,
 )
 
 
