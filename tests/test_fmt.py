@@ -1,7 +1,18 @@
 from datetime import date
 
 from ufo.classify.taxonomy import label
-from ufo.web.fmt import date_label, description_remainder, incident_date_text, is_research_record, lead_with_substance
+from ufo.web.fmt import (date_label, description_remainder, incident_date_text, interval_text, is_research_record,
+                         lead_with_substance)
+
+
+def test_interval_in_words():
+    assert interval_text(24) == "once a day"
+    assert interval_text(168) == "once a week"
+    assert interval_text(336) == "every 2 weeks"
+    assert interval_text(72) == "every 3 days"
+    assert interval_text(6) == "every 6 hours"
+    assert interval_text(1) == "every hour"
+    assert interval_text(0.5) == "every 0.5 hours"
 
 
 def test_dates_are_unambiguous():

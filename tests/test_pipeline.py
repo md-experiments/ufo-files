@@ -433,7 +433,7 @@ def test_scheduler_runs_once_per_interval(fake, monkeypatch):
     calls = []
     monkeypatch.setattr(pipeline, "run_pipeline", lambda trigger: calls.append(trigger))
     monkeypatch.setattr(webapp._stop, "wait", lambda _t: webapp._stop.set())
-    with session_scope() as db:  # finished 2 hours ago: not due with a daily interval
+    with session_scope() as db:  # finished 2 hours ago: not due yet
         db.add(PipelineRun(status="ok", started_at=utcnow() - timedelta(hours=2), finished_at=utcnow()))
     webapp._stop.clear()
     webapp._scheduler_loop()

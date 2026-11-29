@@ -2,7 +2,7 @@
 {% block title %}Admin · UFO Files{% endblock %}
 {% block content %}
 <h1>Admin</h1>
-<p class="secondary">Runs happen automatically {% if settings.pipeline_interval_hours == 24 %}once a day{% else %}every {{ settings.pipeline_interval_hours | round(1) }} hours{% endif %}. <strong>Run pipeline</strong> checks for new releases, downloads, extracts and classifies, then recomputes the patterns. <strong>Recompute patterns</strong> only redoes the analysis.{% if analysis_at %} Patterns were last computed {{ analysis_at | ago }}.{% endif %}</p>
+<p class="secondary">Runs happen automatically {{ interval_text(settings.pipeline_interval_hours) }}. <strong>Run pipeline</strong> checks for new releases, downloads, extracts and classifies, then recomputes the patterns. <strong>Recompute patterns</strong> only redoes the analysis.{% if analysis_at %} Patterns were last computed {{ analysis_at | ago }}.{% endif %}</p>
 <section class="section card admin" id="admin">
   <h2>Run now</h2>
   <div class="admin-buttons">

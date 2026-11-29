@@ -18,6 +18,11 @@ def _int(name: str, default: int) -> int:
     return int(val) if val not in (None, "") else default
 
 
+def _float(name: str, default: float) -> float:
+    val = os.environ.get(name)
+    return float(val) if val not in (None, "") else default
+
+
 def _database_url(data_dir: Path) -> str:
     url = os.environ.get("DATABASE_URL", "").strip()
     if not url:
@@ -83,7 +88,8 @@ class Settings:
 
     # Scheduling (web process)
     scheduler_enabled: bool = field(default_factory=lambda: _bool("SCHEDULER_ENABLED", True))
-    pipeline_interval_hours: float = field(default_factory=lambda: float(os.environ.get("PIPELINE_INTERVAL_HOURS", "24")))
+    # new releases come weeks apart; 336 = every 2 weeks, 168 = weekly, 24 = daily
+    pipeline_interval_hours: float = field(default_factory=lambda: _float("PIPELINE_INTERVAL_HOURS", 336))
     seed_on_startup: bool = field(default_factory=lambda: _bool("SEED_ON_STARTUP", True))
     run_on_startup: bool = field(default_factory=lambda: _bool("RUN_PIPELINE_ON_STARTUP", True))
     admin_token: str = field(default_factory=lambda: os.environ.get("ADMIN_TOKEN", ""))

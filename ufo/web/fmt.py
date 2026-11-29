@@ -17,6 +17,23 @@ DOCUMENT_DATED_KINDS = {"administrative", "correspondence", "scientific_study"}
 _US_RANGE = re.compile(r"(\d{1,2}/\d{1,2}/\d{2,4})\s*[-–]\s*(\d{1,2}/\d{1,2}/\d{2,4})")
 
 
+def interval_text(hours: float) -> str:
+    """How often runs happen, in words: "once a day", "once a week",
+    "every 2 weeks", "every 3 days", "every 6 hours"."""
+    def every(n: float, unit: str) -> str:
+        return f"every {unit}" if n == 1 else f"every {n:g} {unit}s"
+
+    if hours == 24:
+        return "once a day"
+    if hours == 168:
+        return "once a week"
+    if hours % 168 == 0:
+        return every(hours / 168, "week")
+    if hours % 24 == 0:
+        return every(hours / 24, "day")
+    return every(round(hours, 1), "hour")
+
+
 def fmt_date(d: date | None, fmt: str = DATE_FMT) -> str:
     return d.strftime(fmt) if d else "—"
 
